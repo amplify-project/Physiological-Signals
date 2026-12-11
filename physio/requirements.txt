@@ -28,3 +28,5 @@ pylsl==1.17.6
 
 # Date utilities
 python-dateutil==2.9.0.post0
+# Live viewer (physio/live_plot.py) - optional, only for the scrolling plots
+matplotlib==3.11.2
