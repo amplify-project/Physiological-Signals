@@ -877,6 +877,18 @@ class DeviceAggregator:
             'quality': quality,
             'swap_detected': swap_detected,
             'off_wrist': off_wrist,
+            # The same 1 Hz representatives the z-scores above are computed
+            # from, in physical units, so consumers can read the absolute level
+            # alongside the wearer-relative z (None when a channel has no
+            # plausible data yet).
+            'absolute': {
+                'hr_bpm': hr_repr,
+                'ibi_ms': ibi_repr,
+                'eda_us': eda_repr,
+                'scr_frequency': scr_repr,
+                'skin_temp_c': _mean_tail(self.temp_values),
+                'temperature_roc_c_s': temp_roc_repr,
+            },
         }
 
     def process_window(self):
@@ -1057,6 +1069,13 @@ class DeviceAggregator:
                 for k, v in extras['z_scores'].items():
                     if v is not None:
                         physio_metrics[k] = round(float(v), 3)
+                # Absolute levels (additive schema): dropped off-wrist like the
+                # z-scores, since pinned off-skin readings are not physiology.
+                for k, v in extras.get('absolute', {}).items():
+                    if v is not None and np.isfinite(v):
+                        physio_metrics[k] = round(float(v), 4 if k == 'temperature_roc_c_s' else 2)
+                if self.temp_source:
+                    physio_metrics['skin_temp_source'] = self.temp_source
             for k, v in extras['events'].items():
                 physio_metrics[k] = bool(v)
             physio_metrics['quality'] = extras['quality']

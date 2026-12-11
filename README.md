@@ -493,6 +493,8 @@ Alongside the magnitude SDs, the pipeline publishes signed **per-wearer session 
 
 The original magnitude `*_sd` fields stay in the `physio_metrics` payload for backwards compatibility; the signed `*_z` fields and the `off_wrist` / `calibrating` booleans are additive.
 
+The payload also carries the **absolute levels** the z-scores are computed from: the same plausibility-gated 1 Hz values, dropped off-wrist like the `*_z` keys and left out while a channel has no data. They are `hr_bpm`, `ibi_ms` (latest median-filtered beat), `eda_us` (tonic EDL, else composite EDA), `scr_frequency`, `skin_temp_c`, `temperature_roc_c_s` and `skin_temp_source` (`Thermopile`, or the `Temperature1` / `Temperature0` fallback).
+
 ### 📟 Physio GUI Sidebar
 - One row per enrolled participant — radio button, EmotiBit serial label, and live Physio values
 - Accepts `hr_sd` and `eda_sd` from `device:{serial}:physio_metrics`; falls back to legacy HR/EDA plots when those channels are available
